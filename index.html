@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einstein-AI | Business Advisor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .module-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .module-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .module-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: #333;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .quick-prompts {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-prompt {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .quick-prompt:hover {
+            background: #e0e0e0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .typing-indicator {
+            display: none;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .modules-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chat-container {
+                height: 500px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-prompts {
+                flex-direction: column;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Einstein-AI</h1>
+            <p>Your Intelligent Business Advisor</p>
+        </header>
+
+        <div class="modules-grid">
+            <div class="module-card" data-module="sales">
+                <div class="module-icon">📈</div>
+                <div class="module-title">Sales</div>
+            </div>
+            <div class="module-card" data-module="support">
+                <div class="module-icon">🛠️</div>
+                <div class="module-title">Support</div>
+            </div>
+            <div class="module-card" data-module="research">
+                <div class="module-icon">🔍</div>
+                <div class="module-title">Research</div>
+            </div>
+            <div class="module-card" data-module="branding">
+                <div class="module-icon">🎨</div>
+                <div class="module-title">Branding</div>
+            </div>
+            <div class="module-card" data-module="automation">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">Automation</div>
+            </div>
+            <div class="module-card" data-module="faqs">
+                <div class="module-icon">❓</div>
+                <div class="module-title">FAQs</div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2 id="chatTitle">Business Advisor Chat</h2>
+                <button class="btn btn-secondary" id="clearChat">Clear Chat</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        Hello! I'm Einstein-AI, your business advisor. How can I help you today?
+                    </div>
+                </div>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                Einstein-AI is typing...
+            </div>
+            <div class="chat-input-container">
+                <div class="quick-prompts" id="quickPrompts">
+                    <!-- Quick prompts will be inserted here -->
+                </div>
+                <div class="input-group">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type your message...">
+                    <button class="btn btn-primary" id="sendMessage">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Module configurations
+        const moduleConfigs = {
+            sales: {
+                title: "Sales Advisor",
+                prompts: [
+                    "How can I improve my sales conversion rate?",
+                    "What are the best lead generation strategies?",
+                    "How to create an effective sales funnel?",
+                    "Tips for closing deals faster"
+                ],
+                responses: [
+                    "To improve your sales conversion rate, focus on understanding your customer's pain points and tailor your pitch accordingly. Implement A/B testing on your sales pages and follow up consistently.",
+                    "Effective lead generation strategies include content marketing, social media outreach, email campaigns, and networking. Consider using CRM tools to track and nurture leads.",
+                    "An effective sales funnel starts with awareness, moves through interest and consideration, and ends with purchase. Map each stage and provide targeted content to move prospects through.",
+                    "To close deals faster, create urgency, offer limited-time incentives, address objections proactively, and make the purchasing process as simple as possible."
+                ]
+            },
+            support: {
+                title: "Customer Support",
+                prompts: [
+                    "How to handle difficult customers?",
+                    "Best practices for customer retention",
+                    "How to set up a help desk?",
+                    "Tips for reducing response time"
+                ],
+                responses: [
+                    "When handling difficult customers, stay calm, listen actively, empathize with their situation, and offer solutions. Never take complaints personally.",
+                    "Customer retention best practices include providing excellent service, personalizing interactions, asking for feedback, and implementing loyalty programs.",
+                    "To set up a help desk, choose the right software, create a knowledge base, establish clear protocols, and train your team thoroughly.",
+                    "Reduce response time by using chatbots for common queries, implementing ticketing systems, setting SLAs, and continuously monitoring performance."
+                ]
+            },
+            research: {
+                title: "Market Research",
+                prompts: [
+                    "How to conduct market analysis?",
+                    "What are the latest industry trends?",
+                    "How to identify target audience?",
+                    "Competitive analysis strategies"
+                ],
+                responses: [
+                    "Conduct market analysis by gathering data on market size, growth potential, customer segments, and competitors. Use both primary and secondary research methods.",
+                    "Current industry trends include AI integration, sustainability practices, remote work solutions, and personalized customer experiences.",
+                    "Identify your target audience by creating buyer personas, analyzing customer data, conducting surveys, and monitoring social media engagement.",
+                    "For competitive analysis, identify your main competitors, analyze their strengths and weaknesses, monitor their marketing strategies, and learn from their successes and failures."
+                ]
+            },
+            branding: {
+                title: "Brand Strategy",
+                prompts: [
+                    "How to build a strong brand identity?",
+                    "Tips for brand positioning",
+                    "How to create brand guidelines?",
+                    "Brand storytelling techniques"
+                ],
+                responses: [
+                    "Build a strong brand identity by defining your mission, values, and unique selling proposition. Create consistent visual elements and maintain a cohesive voice across all channels.",
+                    "Effective brand positioning requires understanding your target audience, identifying your unique value proposition, and communicating it clearly and consistently.",
+                    "Create brand guidelines that include logo usage, color palette, typography, tone of voice, and imagery style. Ensure all team members have access and understand them.",
+                    "Brand storytelling should be authentic, emotional, and relatable. Share your origin story, customer success stories, and the values that drive your business."
+                ]
+            },
+            automation: {
+                title: "Business Automation",
+                prompts: [
+                    "What processes should I automate first?",
+                    "Best automation tools for small business",
+                    "How to implement workflow automation?",
+                    "ROI of business automation"
+                ],
+                responses: [
+                    "Start by automating repetitive, time-consuming tasks like email responses, appointment scheduling, data entry, and social media posting.",
+                    "Top automation tools for small businesses include Zapier, HubSpot, Mailchimp, Hootsuite, and Microsoft Power Automate.",
+                    "Implement workflow automation by mapping your current processes, identifying bottlenecks, choosing the right tools, and testing before full deployment.",
+                    "The ROI of automation comes from time savings, reduced errors, improved consistency, and the ability to scale operations without proportionally increasing costs."
+                ]
+            },
+            faqs: {
+                title: "Frequently Asked Questions",
+                prompts: [
+                    "How to price my product/service?",
+                    "What legal structure should I choose?",
+                    "How to manage cash flow?",
+                    "Tips for hiring my first employee"
+                ],
+                responses: [
+                    "Price your product/service by considering costs, competitor pricing, perceived value, and target market. Don't undervalue your offering.",
+                    "Common legal structures include sole proprietorship, partnership, LLC, and corporation. Consult with a legal professional to choose the best fit for your situation.",
+                    "Manage cash flow by monitoring expenses, invoicing promptly, maintaining cash reserves, and negotiating favorable payment terms with suppliers.",
+                    "When hiring your first employee, clearly define the role, create a detailed job description, use multiple recruitment channels, and conduct thorough interviews."
+                ]
+            }
+        };
+
+        // DOM elements
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessage = document.getElementById('sendMessage');
+        const clearChat = document.getElementById('clearChat');
+        const chatTitle = document.getElementById('chatTitle');
+        const quickPrompts = document.getElementById('quickPrompts');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const moduleCards = document.querySelectorAll('.module-card');
+
+        let currentModule = null;
+        let chatHistory = [];
+
+        // Load chat history from localStorage
+        function loadChatHistory() {
+            try {
+                const saved = localStorage.getItem('einstein-ai-chat-history');
+                if (saved) {
+                    chatHistory = JSON.parse(saved);
+                    chatHistory.forEach(msg => {
+                        addMessage(msg.content, msg.role, false);
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load chat history:', error);
+                chatHistory = [];
+            }
+        }
+
+        // Save chat history to localStorage
+        function saveChatHistory() {
+            try {
+                // Keep only last 50 messages to prevent storage overflow
+                if (chatHistory.length > 50) {
+                    chatHistory = chatHistory.slice(-50);
+                }
+                localStorage.setItem('einstein-ai-chat-history', JSON.stringify(chatHistory));
+            } catch (error) {
+                console.error('Failed to save chat history:', error);
+            }
+        }
+
+        // Add message to chat
+        function addMessage(content, role, save = true) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (save) {
+                chatHistory.push({ content, role, timestamp: Date.now() });
+                saveChatHistory();
+            }
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            typingIndicator.classList.add('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('active');
+        }
+
+        // Get mock AI response
+        function getMockResponse(message, module) {
+            const config = moduleConfigs[module];
+            if (!config) return "I'm here to help with your business questions!";
+            
+            // Simple keyword matching for demo purposes
+            const lowerMessage = message.toLowerCase();
+            for (let i = 0; i < config.prompts.length; i++) {
+                if (lowerMessage.includes(config.prompts[i].toLowerCase().slice(0, 10))) {
+                    return config.responses[i];
+                }
+            }
+            
+            // Default response if no match
+            return `That's an interesting question about ${config.title.toLowerCase()}. Let me think about that... Based on my analysis, I'd recommend focusing on best practices and continuous improvement. Would you like me to elaborate on any specific aspect?`;
+        }
+
+        // Handle module click
+        function handleModuleClick(module) {
+            currentModule = module;
+            const config = moduleConfigs[module];
+            
+            // Update UI
+            chatTitle.textContent = config.title;
+            moduleCards.forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.module === module) {
+                    card.classList.add('active');
+                }
+            });
+
+            // Update quick prompts
+            quickPrompts.innerHTML = '';
+            config.prompts.forEach(prompt => {
+                const button = document.createElement('button');
+                button.className = 'quick-prompt';
+                button.textContent = prompt;
+                button.onclick = () => {
+                    chatInput.value = prompt;
+                    handleSendMessage();
+                };
+                quickPrompts.appendChild(button);
+            });
+
+            // Add system message
+            addMessage(`Switched to ${config.title} mode. How can I help you?`, 'bot');
+        }
+
+        // Handle send message
+        function handleSendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Show typing indicator
